@@ -3,9 +3,30 @@
 Clipboard Keeper is a menu bar app for macOS 14 or later. Search recently copied
 text, preview images, and paste earlier clipboard items into the app you were using.
 
+![Opening Clipboard Keeper from the menu bar and previewing ten clipboard items](docs/demo.gif)
+
 ## Get started
 
-1. Move **Clipboard Keeper.app** to **Applications** and open it.
+1. On an Apple silicon Mac, run this in Terminal to install and open the
+   [latest release](https://github.com/ivan-mezentsev/clipboard-keeper/releases/latest).
+   Only run it if you trust the release. It removes the app’s quarantine attribute.
+
+   ```sh
+   (
+     set -e
+     tmp=$(mktemp -d)
+     trap 'rm -rf "$tmp"' EXIT
+     cd "$tmp"
+     app="Clipboard Keeper.app"
+     curl -fLO https://github.com/ivan-mezentsev/clipboard-keeper/releases/latest/download/Clipboard-Keeper.zip
+     ditto -xk Clipboard-Keeper.zip .
+     codesign --verify --strict "$app"
+     xattr -dr com.apple.quarantine "$app"
+     mv "$app" /Applications/
+     open "/Applications/$app"
+   )
+   ```
+
 2. Copy something, then click the menu bar icon to see your history.
 3. To paste automatically, open **Settings → General → Open Accessibility Settings…**
    and allow Clipboard Keeper. Without this permission, select an item and press
