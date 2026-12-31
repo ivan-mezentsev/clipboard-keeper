@@ -1,0 +1,80 @@
+name: Release Clipboard Keeper
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require a stable version tag on master
+        shell: bash
+        run: |
+          version='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          if [[ ! $GITHUB_REF_NAME =~ $version ]]; then
+            echo 'Expected X.Y.Z without a prefix or leading zeroes.' >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/master; then
+            echo 'The tagged commit is not on master.' >&2
+            exit 1
+          fi
+
+  release:
+    needs: validate
+    runs-on: macos-latest
+    environment: signing
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Import signing certificate
+        uses: apple-actions/import-codesign-certs@v7
+        with:
+          p12-file-base64: ${{ secrets.CERTIFICATE_BASE64 }}
+          p12-password: ${{ secrets.CERTIFICATE_PASSWORD }}
+
+      - name: Build and verify signed application
+        env:
+          CODE_SIGN_IDENTITY: ${{ vars.CODE_SIGN_IDENTITY }}
+        shell: bash
+        run: |
+          ./scripts/build-app.sh
+          shopt -s nullglob
+          assets=(target/release/Clipboard-Keeper-*.zip)
+          if (( ${#assets[@]} != 1 )); then
+            echo 'Expected exactly one signed application archive.' >&2
+            exit 1
+          fi
+          cp "${assets[0]}" "$RUNNER_TEMP/Clipboard-Keeper.zip"
+
+      - name: Upload signed application
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/Clipboard-Keeper.zip
+          archive: false
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/Clipboard-Keeper.zip" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
+            --title "Clipboard Keeper $GITHUB_REF_NAME" --notes "Signed macOS application."

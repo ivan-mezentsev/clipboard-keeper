@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2=".36" y2="1">
+      <stop stop-color="#50d7d0"/><stop offset=".55" stop-color="#088eac"/><stop offset="1" stop-color="#06517f"/>
+    </linearGradient>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="white"/><stop offset="1" stop-color="#e7f5fc"/>
+    </linearGradient>
+    <linearGradient id="clip" x1="0" x2="0" y2="1">
+      <stop stop-color="#fff6bf"/><stop offset=".5" stop-color="#ffdb76"/><stop offset="1" stop-color="#ffb531"/>
+    </linearGradient>
+  </defs>
+  <rect x="101" y="117" width="822" height="824" rx="188" fill="#10182d" opacity=".16"/>
+  <rect x="100" y="100" width="824" height="824" rx="190" fill="url(#tile)"/>
+  <rect x="104" y="104" width="816" height="816" rx="186" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="6"/>
+  <g transform="rotate(-10 505 527)">
+    <rect x="259" y="267" width="448" height="538" rx="62" fill="#073d68" opacity=".5"/>
+    <rect x="259" y="250" width="448" height="538" rx="62" fill="#a9eef2"/>
+  </g>
+  <rect x="310" y="254" width="454" height="570" rx="64" fill="#023757" opacity=".27"/>
+  <rect x="310" y="239" width="454" height="566" rx="64" fill="url(#paper)"/>
+  <rect x="391" y="246" width="292" height="87" rx="31" fill="#164e60" opacity=".13"/>
+  <path fill="url(#clip)" stroke="#fff4c3" stroke-width="4" fill-rule="evenodd"
+        d="M420 221H474a64 64 0 0 1 126 0H654a28 28 0 0 1 28 28v40a28 28 0 0 1-28 28H420a28 28 0 0 1-28-28v-40a28 28 0 0 1 28-28M537 203a20 20 0 1 0 .01 40A20 20 0 0 0 537 203"/>
+  <path d="M402 420H672M402 513H603M402 606H671M402 699H548" fill="none" stroke="#096c94" stroke-width="38" stroke-linecap="round"/>
+</svg>

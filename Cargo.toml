@@ -1,0 +1,60 @@
+[package]
+name = "clipboard-keeper"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.101"
+description = "A native clipboard history for macOS"
+license = "MIT"
+publish = false
+
+[dependencies]
+aes-gcm = "0.11"
+getrandom = "0.4"
+postcard = { version = "1", default-features = false, features = ["use-std"] }
+rusqlite = { version = "0.40", default-features = false }
+security-framework = "3.7"
+serde = { version = "1", features = ["derive"] }
+serde_bytes = "0.11"
+serde_json = "1"
+tempfile = "3"
+zeroize = "1.9"
+
+block2 = "0.6"
+dispatch2 = "0.3"
+objc2 = { version = "0.6.5", features = ["exception"] }
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = [
+    "std", "CFDictionary", "CFNumber", "CFString",
+] }
+objc2-core-graphics = { version = "0.3.2", default-features = false, features = [
+    "std", "CGEvent", "CGEventTypes", "CGRemoteOperation", "CGEventSource", "CGImage",
+] }
+objc2-image-io = { version = "0.3.2", default-features = false, features = [
+    "std", "CGImageSource", "objc2-core-graphics",
+] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = [
+    "std", "NSArray", "NSBundle", "NSData", "NSDate", "NSDateFormatter", "NSDictionary",
+    "NSEnumerator", "NSError", "NSGeometry", "NSLocale", "NSNotification", "NSObject",
+    "NSRunLoop", "NSString", "NSThread", "NSTimer", "NSURL", "NSUserDefaults", "NSValue",
+    "block2", "objc2-core-foundation",
+] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = [
+    "std", "block2", "libc", "objc2-quartz-core", "objc2-core-graphics", "objc2-core-foundation",
+    "NSAccessibilityProtocols", "NSAppearance", "NSFontDescriptor", "NSGraphicsContext", "NSBitmapImageRep", "NSImageRep", "NSVisualEffectView", "NSWindowRestoration",
+    "NSTableCellView", "NSTableHeaderView", "NSTableRowView", "NSUserInterfaceItemIdentification",
+    "NSAlert", "NSApplication", "NSBox", "NSButton", "NSButtonCell", "NSCell", "NSClipView",
+    "NSColor", "NSControl", "NSEvent", "NSFont", "NSGraphics", "NSImage", "NSImageView",
+    "NSMenu", "NSMenuItem", "NSPanel", "NSParagraphStyle", "NSPasteboard", "NSPasteboardItem",
+    "NSPopUpButton", "NSResponder", "NSRunningApplication", "NSScreen", "NSScrollView",
+    "NSSearchField", "NSSlider", "NSStatusBar", "NSStatusBarButton", "NSStatusItem",
+    "NSStepper", "NSTableColumn", "NSTableView", "NSText", "NSTextField", "NSTextView",
+    "NSToolbar", "NSToolbarItem", "NSTrackingArea", "NSView", "NSWindow", "NSWorkspace",
+] }
+objc2-security = { version = "0.3.2", default-features = false, features = ["SecBase", "SecKeychain"] }
+objc2-service-management = "0.3.2"
+objc2-quartz-core = { version = "0.3.2", default-features = false, features = ["CALayer", "objc2-core-foundation", "objc2-core-graphics"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+trim-paths = "object"
