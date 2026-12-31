@@ -14,7 +14,7 @@ use objc2::{
     sel,
 };
 use objc2_app_kit::*;
-use objc2_foundation::{NSIndexSet, NSRect, NSSize, NSString, ns_string};
+use objc2_foundation::{NSEdgeInsets, NSIndexSet, NSRect, NSSize, NSString, ns_string};
 use pointer::Pointer;
 use std::cell::{Cell, RefCell};
 
@@ -144,6 +144,27 @@ fn menu_area(screen: NSRect, center: f64, settings: &Settings) -> NSRect {
     rect(x.round(), screen.origin.y, width, screen.size.height)
 }
 
+fn menu_background(panel: &NSPanel) -> Retained<NSVisualEffectView> {
+    const RADIUS: f64 = 13.;
+    const SIDE: f64 = 2. * RADIUS + 1.;
+    let content = background(panel, NSVisualEffectMaterial::Menu, RADIUS);
+    // The effect view's mask shapes the window shadow; the layer clips subviews.
+    let draw = block2::RcBlock::new(|bounds| {
+        NSColor::blackColor().setFill();
+        NSBezierPath::bezierPathWithRoundedRect_xRadius_yRadius(bounds, RADIUS, RADIUS).fill();
+        objc2::runtime::Bool::YES
+    });
+    let mask = NSImage::imageWithSize_flipped_drawingHandler(NSSize::new(SIDE, SIDE), false, &draw);
+    mask.setCapInsets(NSEdgeInsets {
+        top: RADIUS,
+        left: RADIUS,
+        bottom: RADIUS,
+        right: RADIUS,
+    });
+    content.setMaskImage(Some(&mask));
+    content
+}
+
 pub struct Menu {
     pub panel: Retained<NSPanel>,
     pub table: Retained<NSTableView>,
@@ -166,7 +187,7 @@ impl Menu {
         let panel = panel(mtm, true);
         panel.setDelegate(Some(ProtocolObject::from_ref(owner)));
         panel.setAcceptsMouseMovedEvents(true);
-        let content = background(&panel, NSVisualEffectMaterial::Menu, 13.);
+        let content = menu_background(&panel);
         let search =
             NSSearchField::initWithFrame(NSSearchField::alloc(mtm), rect(0., 0., 300., 24.));
         search.setPlaceholderString(Some(&tr("Search history")));
@@ -302,10 +323,14 @@ impl Menu {
             w,
             height,
         );
-        if self.panel.frame() == frame {
+        let previous = self.panel.frame();
+        if previous == frame {
             return;
         }
         self.panel.setFrame_display(frame, false);
+        if previous.size != frame.size {
+            self.panel.invalidateShadow();
+        }
         self.search.setFrame(rect(6., height - 30., w - 12., 24.));
         let list = rect(INSET, BOTTOM + arrow, w - 2. * INSET, rows * ROW);
         self.scroll.setFrame(list);
